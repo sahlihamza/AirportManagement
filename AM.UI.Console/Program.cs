@@ -1,7 +1,9 @@
 ﻿using AM.ApplicationCore.Domain;
+using AM.ApplicationCore.Domain;
 using AM.ApplicationCore.Interface;
 using AM.ApplicationCore.Services;
 using System;
+using System.Linq;
 
 // =========================================================
 // Question 7 : Constructeur non paramétré + propriétés
@@ -85,4 +87,56 @@ foreach (var date in sf.GetFlightDates("Paris"))
 {
     Console.WriteLine(date);
 }
+
+Console.WriteLine("\n=== 2) ShowFlightDetails ===");
+sf.ShowFlightDetails(TestData.BoingPlane);
+
+Console.WriteLine("\n=== 3) ProgrammedFlightNumber ===");
+Console.WriteLine(sf.ProgrammedFlightNumber(new DateTime(2022, 01, 01)));
+
+Console.WriteLine("\n=== 4) DurationAverage ===");
+Console.WriteLine(sf.DurationAverage("Paris"));
+
+Console.WriteLine("\n=== 5) OrderedDurationFlights ===");
+foreach (var f in sf.OrderedDurationFlights())
+{
+    Console.WriteLine($"{f.Destination} - {f.EstimatedDuration}");
+}
+
+Console.WriteLine("\n=== 6) SeniorTravellers ===");
+foreach (var t in sf.SeniorTravellers(TestData.flight1))
+{
+    Console.WriteLine($"{t.FirstName} {t.LastName} - {t.BirthDate:dd/MM/yyyy}");
+}
+
+Console.WriteLine("\n=== 7) DestinationGroupedFlights ===");
+sf.DestinationGroupedFlights();
+
+Console.WriteLine("\n=== 8-9) Delegates assigned in constructor ===");
+sf.FlightDetailsDelegate(TestData.Airbusplane);
+Console.WriteLine(sf.DurationAverageDelegate("Madrid"));
+
+Console.WriteLine("\n=== 10) Delegates with Lambda expressions ===");
+sf.FlightDetailsDelegate = plane =>
+{
+    sf.Flights
+      .Where(f => f.Plane == plane || f.PlaneId == plane.PlaneId)
+      .Select(f => new { f.FlightDate, f.Destination })
+      .ToList()
+      .ForEach(x => Console.WriteLine($"{x.FlightDate:dd/MM/yyyy HH:mm:ss} - {x.Destination}"));
+};
+
+sf.DurationAverageDelegate = destination =>
+    sf.Flights
+      .Where(f => f.Destination == destination)
+      .Select(f => f.EstimatedDuration)
+      .DefaultIfEmpty(0)
+      .Average();
+
+sf.FlightDetailsDelegate(TestData.BoingPlane);
+Console.WriteLine(sf.DurationAverageDelegate("Paris"));
+
+Console.WriteLine("\n=== III) Extension method UpperFullName ===");
+Passenger p = new Passenger { FirstName = "haMza", LastName = "saHli" };
+Console.WriteLine(p.UpperFullName());
 
